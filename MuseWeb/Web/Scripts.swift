@@ -47,6 +47,58 @@ enum Scripts {
         document.addEventListener('focusout', function(){ setTimeout(sync, 80); }, true);
         if (window.visualViewport) window.visualViewport.addEventListener('resize', sync);
       }
+      // 光标诊断（只读采样，不改行为、不 refocus）：第一次点输入框
+      // 无光标、第二次才有，DPI≥95% 正常。focusin 及延迟 300/800ms
+      // 各采一次，对比 DPI 看光标矩形是算错还是算对没画出来。
+      // DPI 取原生 dpi() 脚本注入的 window.__museDPI（原生侧真值）。
+      if (!window.__museCaretDiag && !window.opener) {
+        window.__museCaretDiag = true;
+        var r0 = function(n){ return Math.round(n || 0); };
+        var sample = function(tag){
+          try {
+            var el = document.activeElement;
+            var sel = 'none', caret = 'none';
+            if (el && typeof el.selectionStart === 'number') {
+              sel = el.selectionStart + '-' + el.selectionEnd;
+            }
+            var gs = window.getSelection ? window.getSelection() : null;
+            if (gs && gs.rangeCount > 0) {
+              if (sel === 'none') sel = gs.anchorOffset + '-' + gs.focusOffset;
+              var rects = gs.getRangeAt(0).getClientRects();
+              if (rects.length > 0) {
+                var cr = rects[0];
+                caret = r0(cr.left) + ',' + r0(cr.top) + ' ' + r0(cr.width) + 'x' + r0(cr.height);
+              }
+            }
+            if (caret === 'none' && el && el.getBoundingClientRect) {
+              var er = el.getBoundingClientRect();
+              caret = 'elRect ' + r0(er.left) + ',' + r0(er.top) + ' ' + r0(er.width) + 'x' + r0(er.height);
+            }
+            var vv = window.visualViewport;
+            var msg = tag
+              + ' dpi=' + (typeof window.__museDPI === 'number' ? window.__museDPI : '?')
+              + ' el=' + (el ? el.tagName : 'none')
+              + ' sel=' + sel
+              + ' caret=' + caret
+              + ' vv=' + (vv ? r0(vv.width) + 'x' + r0(vv.height)
+                              + ' offTop=' + r0(vv.offsetTop)
+                              + ' scale=' + vv.scale : 'none')
+              + ' innerH=' + window.innerHeight;
+            window.webkit.messageHandlers.museDiag.postMessage(
+              {kind: '光标', message: msg.slice(0, 240), source: '', line: 0});
+          } catch(e) {}
+        };
+        document.addEventListener('focusin', function(e){
+          var t = e.target;
+          if (!t || !t.tagName) return;
+          var editable = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'
+            || t.isContentEditable;
+          if (!editable) return;
+          sample('focusin');
+          setTimeout(function(){ sample('+300ms'); }, 300);
+          setTimeout(function(){ sample('+800ms'); }, 800);
+        }, true);
+      }
     })();
     """
 
