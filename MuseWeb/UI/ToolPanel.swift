@@ -15,17 +15,26 @@ struct ToolPanel: View {
     @State private var editingBookmark: AppState.Bookmark? = nil
     @State private var downloads: [DownloadFile] = []
     @State private var sharePayload: SharePayload? = nil
+    /// 日间/夜间主题（默认夜间深紫），持久化。
+    @AppStorage("museweb2.panelLightTheme") private var lightTheme = false
 
-    // 设计图配色
+    // 主题配色：夜间深紫（现状）/ 日间浅色
     private let purple = Color(red: 0.55, green: 0.42, blue: 1.0)
-    private let cardBG = Color.white.opacity(0.06)
-    private let cardStroke = Color.white.opacity(0.09)
-    private let subText = Color.white.opacity(0.55)
+    private var mainText: Color { lightTheme ? Color(red: 0.12, green: 0.10, blue: 0.22) : .white }
+    private var cardBG: Color { lightTheme ? Color.white.opacity(0.75) : Color.white.opacity(0.06) }
+    private var cardStroke: Color { lightTheme ? Color.black.opacity(0.08) : chipBG }
+    private var subText: Color { lightTheme ? Color.black.opacity(0.5) : Color.white.opacity(0.55) }
+    private var chipBG: Color { lightTheme ? Color.black.opacity(0.06) : chipBG }
+    private var dividerColor: Color { lightTheme ? Color.black.opacity(0.08) : dividerColor }
+    private var gradientColors: [Color] {
+        lightTheme
+            ? [Color(red: 0.94, green: 0.92, blue: 1.0), Color(red: 0.98, green: 0.97, blue: 1.0)]
+            : [Color(red: 0.11, green: 0.07, blue: 0.22), Color(red: 0.05, green: 0.04, blue: 0.12)]
+    }
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.11, green: 0.07, blue: 0.22),
-                                    Color(red: 0.05, green: 0.04, blue: 0.12)],
+            LinearGradient(colors: gradientColors,
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             ScrollView {
@@ -42,7 +51,7 @@ struct ToolPanel: View {
                 .padding(.bottom, 36)
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(lightTheme ? .light : .dark)
         .onAppear { scanDownloads() }
         .alert("重命名账号", isPresented: Binding(
             get: { renameTarget != nil },
@@ -116,26 +125,34 @@ struct ToolPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("工具面板")
                     .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(mainText)
                 Text("MuseWeb · 账号 / 显示 / 浏览器 / 下载")
                     .font(.system(size: 11))
                     .foregroundColor(subText)
             }
             Spacer()
+            Button { lightTheme.toggle() } label: {
+                Image(systemName: lightTheme ? "moon.fill" : "sun.max.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(mainText)
+                    .frame(width: 38, height: 38)
+                    .background(chipBG)
+                    .clipShape(Circle())
+            }
             Button { state.send(.refresh) } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(mainText)
                     .frame(width: 38, height: 38)
-                    .background(Color.white.opacity(0.12))
+                    .background(chipBG)
                     .clipShape(Circle())
             }
             Button("完成") { state.panelPresented = false }
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(.white)
+                .foregroundColor(mainText)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
-                .background(Color.white.opacity(0.14))
+                .background(chipBG)
                 .clipShape(Capsule())
         }
     }
@@ -196,7 +213,7 @@ struct ToolPanel: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(account.name)
                                     .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(mainText)
                                 Text(isCurrent ? "当前使用"
                                      : (account.isMain ? "主账号 · 点按切换" : "点按切换"))
                                     .font(.system(size: 11))
@@ -233,7 +250,7 @@ struct ToolPanel: View {
                         }
                         .contextMenu { accountActions(account) }
                         if index < state.accounts.count - 1 {
-                            Divider().background(Color.white.opacity(0.08))
+                            Divider().background(dividerColor)
                         }
                     }
 
@@ -244,10 +261,10 @@ struct ToolPanel: View {
                             Text("主账号切换")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(state.currentID == state.mainAccount.id
-                                                 ? Color.white.opacity(0.35) : .white)
+                                                 ? subText : mainText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(Color.white.opacity(0.10))
+                                .background(chipBG)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
                         .disabled(state.currentID == state.mainAccount.id)
@@ -264,10 +281,10 @@ struct ToolPanel: View {
                         } label: {
                             Text("添加账号")
                                 .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(.white)
+                                .foregroundColor(mainText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(Color.white.opacity(0.10))
+                                .background(chipBG)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
 
@@ -281,10 +298,10 @@ struct ToolPanel: View {
                         } label: {
                             Text("导出 / 导入")
                                 .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(.white)
+                                .foregroundColor(mainText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(Color.white.opacity(0.10))
+                                .background(chipBG)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                         }
                     }
@@ -311,7 +328,7 @@ struct ToolPanel: View {
                     HStack {
                         Text("页面缩放")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(mainText)
                         Spacer()
                         Text("\(Int(state.dpiPercent.rounded()))%")
                             .font(.system(size: 22, weight: .bold))
@@ -332,7 +349,7 @@ struct ToolPanel: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 7)
                                 .background(Int(state.dpiPercent.rounded()) == Int(preset)
-                                            ? purple.opacity(0.55) : Color.white.opacity(0.08))
+                                            ? purple.opacity(0.55) : dividerColor)
                                 .clipShape(Capsule())
                         }
                     }
@@ -369,12 +386,12 @@ struct ToolPanel: View {
                                         .frame(width: 11, height: 11)
                                     Text(bookmark.name)
                                         .font(.system(size: 13, weight: .medium))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(mainText)
                                         .lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 11)
-                                .background(Color.white.opacity(0.09))
+                                .background(chipBG)
                                 .clipShape(Capsule())
                                 .overlay(Capsule().stroke(cardStroke, lineWidth: 1))
                             }
@@ -396,10 +413,10 @@ struct ToolPanel: View {
                                 Text("添加")
                                     .font(.system(size: 13, weight: .medium))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(mainText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 11)
-                            .background(Color.white.opacity(0.09))
+                            .background(chipBG)
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(cardStroke, lineWidth: 1))
                         }
@@ -413,17 +430,17 @@ struct ToolPanel: View {
                                 Text("弹窗浏览器")
                                     .font(.system(size: 13, weight: .medium))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(mainText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 11)
-                            .background(Color.white.opacity(0.09))
+                            .background(chipBG)
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(cardStroke, lineWidth: 1))
                         }
                     }
 
                     if !state.recents.isEmpty {
-                        Divider().background(Color.white.opacity(0.08))
+                        Divider().background(dividerColor)
                         HStack {
                             Text("最近打开")
                                 .font(.system(size: 11, weight: .semibold))
@@ -444,7 +461,7 @@ struct ToolPanel: View {
                                         .foregroundColor(subText)
                                     Text(recent.title)
                                         .font(.system(size: 12))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(mainText)
                                         .lineLimit(1)
                                     Text(recent.host)
                                         .font(.system(size: 11))
@@ -532,7 +549,7 @@ struct ToolPanel: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("暂无下载文件")
                                     .font(.system(size: 13, weight: .medium))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(mainText)
                                 Text("网页里下载的文件会显示在这里")
                                     .font(.system(size: 11))
                                     .foregroundColor(subText)
@@ -542,7 +559,7 @@ struct ToolPanel: View {
                         .padding(.vertical, 6)
                     } else {
                         ForEach(downloads) { file in
-                            DownloadRow(file: file,
+                            DownloadRow(file: file, lightTheme: lightTheme,
                                         onOpen: { sharePayload = SharePayload(urls: [file.url]) },
                                         onDelete: { deleteDownload(file) })
                         }
@@ -568,7 +585,7 @@ struct ToolPanel: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("诊断日志")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(mainText)
                             Text("最近 \(DiagLog.shared.entries.count) 条 · 可复制发送")
                                 .font(.system(size: 11))
                                 .foregroundColor(subText)
@@ -580,7 +597,7 @@ struct ToolPanel: View {
                     }
                     .contentShape(Rectangle())
                 }
-                Divider().background(Color.white.opacity(0.08))
+                Divider().background(dividerColor)
                     .padding(.vertical, 12)
                 Button(role: .destructive) {
                     state.send(.clearCache)
@@ -602,9 +619,13 @@ struct ToolPanel: View {
 /// 下载行：类型标 + 文件名/大小/时间 + 打开胶囊；左滑删除。
 private struct DownloadRow: View {
     let file: ToolPanel.DownloadFile
+    var lightTheme: Bool = false
     let onOpen: () -> Void
     let onDelete: () -> Void
     @State private var dragX: CGFloat = 0
+    private var mainText: Color { lightTheme ? Color(red: 0.12, green: 0.10, blue: 0.22) : .white }
+    private var subText: Color { lightTheme ? Color.black.opacity(0.5) : Color.white.opacity(0.55) }
+    private var rowBG: Color { lightTheme ? Color.white.opacity(0.9) : Color(red: 0.13, green: 0.10, blue: 0.24) }
 
     private var ext: String {
         let e = file.url.pathExtension.uppercased()
@@ -619,7 +640,7 @@ private struct DownloadRow: View {
         case "zip", "rar", "7z": return Color(red: 1.0, green: 0.7, blue: 0.35)
         case "png", "jpg", "jpeg", "gif", "webp": return Color(red: 0.4, green: 0.7, blue: 1.0)
         case "mp4", "mov": return Color(red: 0.95, green: 0.5, blue: 0.8)
-        default: return Color.white.opacity(0.65)
+        default: return lightTheme ? Color.black.opacity(0.45) : Color.white.opacity(0.65)
         }
     }
 
@@ -662,11 +683,11 @@ private struct DownloadRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(file.name)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(mainText)
                         .lineLimit(1)
                     Text("\(sizeText) · \(dateText)")
                         .font(.system(size: 11))
-                        .foregroundColor(Color.white.opacity(0.55))
+                        .foregroundColor(subText)
                 }
                 Spacer()
                 Button("打开", action: onOpen)
@@ -678,7 +699,7 @@ private struct DownloadRow: View {
                     .clipShape(Capsule())
             }
             .padding(10)
-            .background(Color(red: 0.13, green: 0.10, blue: 0.24))
+            .background(rowBG)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .offset(x: dragX)
             .contentShape(Rectangle())
