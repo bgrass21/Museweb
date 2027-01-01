@@ -1,0 +1,258 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		1B2AA0CAA6C5E36CF26FC99A /* MuseWebApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuseWebApp.swift; sourceTree = "<group>"; };
+		1A18B890E13D55AB44054CF6 /* AccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStore.swift; sourceTree = "<group>"; };
+		DEC4F66D416B4FD21F9C55CE /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		D07E8BDAABD6EA0B411CBFE7 /* CookieService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CookieService.swift; sourceTree = "<group>"; };
+		E261191090A381D6C34979E2 /* DiagLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagLog.swift; sourceTree = "<group>"; };
+		CAF8B1B479E8AB58D0AD74BB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		CEE938F148070E93D4B6FAC0 /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
+		F08772E8A63E3A46499FCCE1 /* ToolPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolPanel.swift; sourceTree = "<group>"; };
+		93B31D00F0542ACD15E94CB1 /* BrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserView.swift; sourceTree = "<group>"; };
+		87F4982AB6941CC86480B6E4 /* MainWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWebView.swift; sourceTree = "<group>"; };
+		6AB67E18136389DCEA89F3B3 /* ScaledContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScaledContainer.swift; sourceTree = "<group>"; };
+		437F0AC6E6619CFE4F71234B /* Scripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scripts.swift; sourceTree = "<group>"; };
+		2F301B82F7840B0ACF30666A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B4CAC437E7E2104857297443 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		671782466DC2E3EBC9B0A189 /* MuseWeb.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MuseWeb.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A3C0F0D7CF0911618C75B6D /* MuseWebApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B2AA0CAA6C5E36CF26FC99A /* MuseWebApp.swift */; };
+		BD35E4CF61ED32DB38667D78 /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A18B890E13D55AB44054CF6 /* AccountStore.swift */; };
+		653F29846C4F9C7965EDD76A /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEC4F66D416B4FD21F9C55CE /* AppState.swift */; };
+		1BD9BDE0A463FCC64DE0BB44 /* CookieService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07E8BDAABD6EA0B411CBFE7 /* CookieService.swift */; };
+		76ADFAC0CB0D2FD91CDC1367 /* DiagLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E261191090A381D6C34979E2 /* DiagLog.swift */; };
+		4C470272E005362D6C5E250F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF8B1B479E8AB58D0AD74BB /* ContentView.swift */; };
+		1B6F7A53F04ADA86F654202D /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE938F148070E93D4B6FAC0 /* Sheets.swift */; };
+		CEBDE81D293F40EEEF13C7AE /* ToolPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08772E8A63E3A46499FCCE1 /* ToolPanel.swift */; };
+		CCD63CE5310DEE2335726075 /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B31D00F0542ACD15E94CB1 /* BrowserView.swift */; };
+		18C9345107232F7D4A5241A1 /* MainWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87F4982AB6941CC86480B6E4 /* MainWebView.swift */; };
+		3D63D783D384300AFD348D43 /* ScaledContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB67E18136389DCEA89F3B3 /* ScaledContainer.swift */; };
+		F1C855E464E54DDBA665AD4E /* Scripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 437F0AC6E6619CFE4F71234B /* Scripts.swift */; };
+		51EEB38EB1D290F7AEDDF660 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2F301B82F7840B0ACF30666A /* Assets.xcassets */; };
+		D1D0524B025E57AFFF263442 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1B2AA0CAA6C5E36CF26FC99A /* MuseWebApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		35D315DEBBF45F223B169A61 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				1A18B890E13D55AB44054CF6 /* AccountStore.swift */,
+				DEC4F66D416B4FD21F9C55CE /* AppState.swift */,
+				D07E8BDAABD6EA0B411CBFE7 /* CookieService.swift */,
+				E261191090A381D6C34979E2 /* DiagLog.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		C71E237AED0167A15E00637D /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				CAF8B1B479E8AB58D0AD74BB /* ContentView.swift */,
+				CEE938F148070E93D4B6FAC0 /* Sheets.swift */,
+				F08772E8A63E3A46499FCCE1 /* ToolPanel.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		774EB1A00A00AB3CBCF6108E /* Web */ = {
+			isa = PBXGroup;
+			children = (
+				93B31D00F0542ACD15E94CB1 /* BrowserView.swift */,
+				87F4982AB6941CC86480B6E4 /* MainWebView.swift */,
+				6AB67E18136389DCEA89F3B3 /* ScaledContainer.swift */,
+				437F0AC6E6619CFE4F71234B /* Scripts.swift */,
+			);
+			path = Web;
+			sourceTree = "<group>";
+		};
+		EAE0D064228A6BDD41B53D50 /* MuseWeb */ = {
+			isa = PBXGroup;
+			children = (
+				D1D0524B025E57AFFF263442 /* App */,
+				35D315DEBBF45F223B169A61 /* Core */,
+				C71E237AED0167A15E00637D /* UI */,
+				774EB1A00A00AB3CBCF6108E /* Web */,
+				2F301B82F7840B0ACF30666A /* Assets.xcassets */,
+				B4CAC437E7E2104857297443 /* Info.plist */,
+			);
+			path = MuseWeb;
+			sourceTree = "<group>";
+		};
+		2F3A6B1E78F896718625FF06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				671782466DC2E3EBC9B0A189 /* MuseWeb.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		518DA81DB9B99529C0C0AEBE = {
+			isa = PBXGroup;
+			children = (
+				EAE0D064228A6BDD41B53D50 /* MuseWeb */,
+				2F3A6B1E78F896718625FF06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7A70D71C385290AF96BF1031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A3C0F0D7CF0911618C75B6D /* MuseWebApp.swift in Sources */,
+				BD35E4CF61ED32DB38667D78 /* AccountStore.swift in Sources */,
+				653F29846C4F9C7965EDD76A /* AppState.swift in Sources */,
+				1BD9BDE0A463FCC64DE0BB44 /* CookieService.swift in Sources */,
+				76ADFAC0CB0D2FD91CDC1367 /* DiagLog.swift in Sources */,
+				4C470272E005362D6C5E250F /* ContentView.swift in Sources */,
+				1B6F7A53F04ADA86F654202D /* Sheets.swift in Sources */,
+				CEBDE81D293F40EEEF13C7AE /* ToolPanel.swift in Sources */,
+				CCD63CE5310DEE2335726075 /* BrowserView.swift in Sources */,
+				18C9345107232F7D4A5241A1 /* MainWebView.swift in Sources */,
+				3D63D783D384300AFD348D43 /* ScaledContainer.swift in Sources */,
+				F1C855E464E54DDBA665AD4E /* Scripts.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		285BB1C1430063331E9F5DD0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51EEB38EB1D290F7AEDDF660 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		424153ED3CD079DB4DB459AF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8296274C873CD08B2A99BC85 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MuseWeb/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yg.museweb;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		9FB6B69D5488867B043EBD1B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BB05BDAE2B6B827A93AB1D57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MuseWeb/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yg.museweb;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		ACEC00111F289CC9533F2494 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F2F62AAE534BA46EC59716F3 /* Build configuration list for PBXNativeTarget "MuseWeb" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8296274C873CD08B2A99BC85 /* Debug */,
+				BB05BDAE2B6B827A93AB1D57 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "MuseWeb" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9FB6B69D5488867B043EBD1B /* Debug */,
+				ACEC00111F289CC9533F2494 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		42AEFBAE01D2DFD981F7DA7D /* MuseWeb */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2F62AAE534BA46EC59716F3 /* Build configuration list for PBXNativeTarget "MuseWeb" */;
+			buildPhases = (
+				7A70D71C385290AF96BF1031 /* Sources */,
+				424153ED3CD079DB4DB459AF /* Frameworks */,
+				285BB1C1430063331E9F5DD0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MuseWeb;
+			productName = MuseWeb;
+			productReference = 671782466DC2E3EBC9B0A189 /* MuseWeb.app */;
+			productType = "com.apple.product-type.application";
+		};
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "MuseWeb" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = 518DA81DB9B99529C0C0AEBE;
+			productRefGroup = 2F3A6B1E78F896718625FF06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* MuseWeb */,
+			);
+		};
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
