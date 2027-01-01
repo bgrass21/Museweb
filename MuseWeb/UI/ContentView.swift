@@ -158,15 +158,16 @@ struct ContentView: View {
         GeometryReader { geo in
             let barWidth = geo.size.width - 24
             let safeBottom = geo.safeAreaInsets.bottom
-            // 堆叠步距：收起只露下沿14pt，展开完整纵排60pt（条高52）
-            let step: CGFloat = stackExpanded ? 60 : 14
+            // 收起：向下堆叠只露下沿14pt（样式不变）；
+            // 展开：向上排，锚点=最新条，旧条在上方步距60pt（条高52）
+            let step: CGFloat = stackExpanded ? -60 : 14
             let liveOffsetY = clampedMiniOffsetY(state.miniBarOffsetY,
                                                  geoHeight: geo.size.height,
                                                  safeBottom: safeBottom)
             let bottomCenterY = geo.size.height - safeBottom - 122 + liveOffsetY
             ZStack {
-                // 缩小条堆叠向下：新在上完整可点，旧条向下错位露出下沿；
-                // 收起时越旧越窄，卡片堆叠感。
+                // 收起堆叠向下露下沿、越旧越窄；点堆叠按钮向上展开，
+                // 旧条排到最新条上方，不遮底部输入区。
                 ForEach(Array(minimized.enumerated()), id: \.element.id) { index, item in
                     let depth = minimized.count - 1 - index
                     MiniBarView(item: item,
@@ -244,6 +245,8 @@ private struct MiniBarView: View {
     @State private var armTranslationY: CGFloat = 0
     @State private var dragY: CGFloat = 0
     @State private var dragX: CGFloat = 0
+    /// 方向早锁定：0未定 1横向 2纵向，锁定后不再反复判定防卡手跳变
+    @State private var axisLock = 0
 
     var body: some View {
         let isAuthHost = item.host.contains("meta.com") || item.host.contains("meta.ai")
@@ -282,11 +285,9 @@ private struct MiniBarView: View {
         .frame(width: barWidth, height: 52)
         .background(Color(.secondarySystemBackground).opacity(0.97),
                     in: RoundedRectangle(cornerRadius: 26))
-        .shadow(color: Color.black.opacity(0.22),
-                radius: moveArmed ? 14 : 10, x: 0, y: 3)
+        .shadow(color: Color.black.opacity(0.22), radius: 10, x: 0, y: 3)
         .scaleEffect(moveArmed ? 1.02 : 1)
         .offset(x: dragX, y: dragY)
-        .animation(.easeOut(duration: 0.15), value: moveArmed)
         .contentShape(RoundedRectangle(cornerRadius: 26))
         .gesture(
             DragGesture(minimumDistance: 0)
@@ -295,7 +296,11 @@ private struct MiniBarView: View {
                     let held = Date().timeIntervalSince(touchStart ?? Date())
                     let tx = value.translation.width
                     let ty = value.translation.height
-                    if held >= 0.35 && !moveArmed && abs(ty) >= abs(tx) {
+                    if axisLock == 0 {
+                        if abs(tx) > 12 && abs(tx) > abs(ty) { axisLock = 1 }
+                        else if abs(ty) > 12 && abs(ty) >= abs(tx) { axisLock = 2 }
+                    }
+                    if held >= 0.35 && !moveArmed && axisLock != 1 && abs(ty) >= abs(tx) {
                         moveArmed = true
                         armTranslationY = ty
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -305,9 +310,9 @@ private struct MiniBarView: View {
                     withTransaction(tx2) {
                         if moveArmed {
                             dragY = ty - armTranslationY
-                        } else if abs(tx) > abs(ty) * 1.5 {
-                            // 横滑跟手带阻尼：右滑贴边 / 左滑关闭
-                            dragX = tx * 0.85
+                        } else if axisLock == 1 {
+                            // 横滑1:1直接跟手，无阻尼无动画：右滑贴边/左滑关闭
+                            dragX = tx
                         }
                     }
                 }
@@ -319,7 +324,7 @@ private struct MiniBarView: View {
                     DiagLog.shared.log("多弹窗", "缩底条松手 id=\(item.id.uuidString.prefix(8)) held=\(String(format: "%.2f", held)) tx=\(Int(tx)) ty=\(Int(ty)) armed=\(moveArmed)")
                     if moveArmed {
                         onMoveCommit(ty - armTranslationY)
-                    } else if tx > 60 && abs(tx) > abs(ty) * 1.5 {
+                    } else if tx > 60 && axisLock == 1 {
                         // 右滑贴边：先spring滑出屏幕右侧，再切phase露右侧标签
                         DiagLog.shared.log("多弹窗", "缩底条右滑贴边 id=\(item.id.uuidString.prefix(8))")
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
@@ -328,7 +333,7 @@ private struct MiniBarView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
                             onEdgeHide()
                         }
-                    } else if tx < -60 && abs(tx) > abs(ty) * 1.5 {
+                    } else if tx < -60 && axisLock == 1 {
                         // 左滑关闭：spring滑出屏幕左侧，再真正关闭
                         DiagLog.shared.log("多弹窗", "缩底条左滑关闭 id=\(item.id.uuidString.prefix(8))")
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
@@ -353,13 +358,14 @@ private struct MiniBarView: View {
                     moveArmed = false
                     dragY = 0
                     // 未达横滑阈值spring弹回原位（贴边/关闭已滑出不弹回）
-                    if !(abs(tx) > 60 && abs(tx) > abs(ty) * 1.5) {
+                    if !(abs(tx) > 60 && axisLock == 1) {
                         withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                             dragX = 0
                         }
                     }
                     touchStart = nil
                     armTranslationY = 0
+                    axisLock = 0
                 }
         )
     }
