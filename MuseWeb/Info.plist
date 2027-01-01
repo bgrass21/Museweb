@@ -35,7 +35,7 @@
 		<key>UIImageName</key>
 		<string>LaunchLogo</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
-		<true/>
+		<false/>
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
