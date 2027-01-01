@@ -4,7 +4,8 @@ import Foundation
 /// - 主页面脚本只跑 muse.ai（host 守卫），弹窗继承 user scripts 也不会误注入授权页；
 /// - 纯净浏览器不注入任何脚本；
 /// - 不做 refocus/blur/选区干预（光标教训）；唯一例外是首次 focus
-///   且 DPI<0.95 时 vv 未收缩的 resize+scrollIntoView 修复（见 mainFix）。
+///   且 DPI<0.95 时的 vv 收缩修复 + 选区原样设回强制光标重绘
+///   （见 mainFix）。
 enum Scripts {
 
     /// UA 伪装 iOS 26（documentStart，主页面与弹窗一致）。
@@ -163,6 +164,32 @@ enum Scripts {
           setTimeout(function(){ tryFix('+300ms'); }, 300);
           setTimeout(function(){ tryFix('+800ms'); }, 800);
           setTimeout(function(){ tryFix('+1300ms'); }, 1300);
+          // 光标重绘：视口收缩已达标但 80/90% 光标仍不显示（85/95/
+          // 100 正常），是 transform 缩放下光标层没重绘。+400ms 把
+          // 选区原样设回当前光标位，强制系统重画光标，不改内容。
+          setTimeout(function(){
+            try {
+              if (document.activeElement !== t) return;
+              var selInfo = 'none';
+              if (typeof t.selectionStart === 'number'
+                  && t.setSelectionRange) {
+                var s = t.selectionStart;
+                selInfo = s + '-' + t.selectionEnd;
+                t.setSelectionRange(s, s);
+              } else if (t.isContentEditable && window.getSelection) {
+                var gs2 = window.getSelection();
+                if (gs2 && gs2.anchorNode) {
+                  selInfo = gs2.anchorOffset + '-' + gs2.focusOffset;
+                  gs2.collapse(gs2.anchorNode, gs2.anchorOffset);
+                }
+              }
+              fixLog('重绘 +400ms dpi=' + dpi + ' sel=' + selInfo
+                + ' el=' + t.tagName);
+            } catch(err) {
+              fixLog('重绘 +400ms dpi=' + dpi + ' 失败 '
+                + String(err && err.message ? err.message : err));
+            }
+          }, 400);
         }, true);
       }
     })();
