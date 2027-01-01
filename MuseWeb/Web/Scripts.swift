@@ -3,7 +3,8 @@ import Foundation
 /// 注入脚本集中管理。铁律：
 /// - 主页面脚本只跑 muse.ai（host 守卫），弹窗继承 user scripts 也不会误注入授权页；
 /// - 纯净浏览器不注入任何脚本；
-/// - 不做 focus/选区干预（光标教训）。
+/// - 不做 refocus/blur/选区干预（光标教训）；唯一例外是首次 focus
+///   且 DPI<0.95 时 vv 未收缩的 resize+scrollIntoView 修复（见 mainFix）。
 enum Scripts {
 
     /// UA 伪装 iOS 26（documentStart，主页面与弹窗一致）。
@@ -47,10 +48,12 @@ enum Scripts {
         document.addEventListener('focusout', function(){ setTimeout(sync, 80); }, true);
         if (window.visualViewport) window.visualViewport.addEventListener('resize', sync);
       }
-      // 光标诊断（只读采样，不改行为、不 refocus）：第一次点输入框
-      // 无光标、第二次才有，DPI≥95% 正常。focusin 及延迟 300/800ms
-      // 各采一次，对比 DPI 看光标矩形是算错还是算对没画出来。
-      // DPI 取原生 dpi() 脚本注入的 window.__museDPI（原生侧真值）。
+      // 光标诊断+首次修复（不 refocus/blur）：日志证实 DPI<0.95 首次
+      // focus 时 visualViewport 不收缩（键盘已弹、输入框在键盘下，
+      // 光标不可见），第二次 focus 才收缩正常；DPI≥0.95 首次即正常。
+      // 修法：只首次 focus 且 dpi<0.95，300ms 查 vv 未收缩则派发
+      // resize + scrollIntoView 一次，800ms 仍未收缩再派发一次。
+      // 诊断采样保留。DPI 取原生注入的 window.__museDPI（真值）。
       if (!window.__museCaretDiag && !window.opener) {
         window.__museCaretDiag = true;
         var r0 = function(n){ return Math.round(n || 0); };
@@ -88,6 +91,12 @@ enum Scripts {
               {kind: '光标', message: msg.slice(0, 240), source: '', line: 0});
           } catch(e) {}
         };
+        var fixLog = function(msg){
+          try {
+            window.webkit.messageHandlers.museDiag.postMessage(
+              {kind: '光标', message: ('修复 ' + msg).slice(0, 240), source: '', line: 0});
+          } catch(e) {}
+        };
         document.addEventListener('focusin', function(e){
           var t = e.target;
           if (!t || !t.tagName) return;
@@ -97,6 +106,45 @@ enum Scripts {
           sample('focusin');
           setTimeout(function(){ sample('+300ms'); }, 300);
           setTimeout(function(){ sample('+800ms'); }, 800);
+          // 首次 focus 且 dpi<0.95 才修；dpi≥0.95 不消耗首次标记
+          var dpi = window.__museDPI;
+          if (window.__museCaretFixDone) return;
+          if (typeof dpi !== 'number' || dpi >= 0.95) return;
+          window.__museCaretFixDone = true;
+          var vv0 = window.visualViewport;
+          var baseInnerH = window.innerHeight;
+          var baseVvH = vv0 ? vv0.height : baseInnerH;
+          var tryFix = function(tag){
+            try {
+              if (document.activeElement !== t) return;
+              var vv = window.visualViewport;
+              var vvH = vv ? vv.height : window.innerHeight;
+              // vv/innerH 都仍接近全高（收缩不足 50px）才算未收缩；
+              // 布局全高≈screen.height/dpi，vv 已远低于全高说明键盘
+              // 本就打开、vv 已收缩，同样不干预
+              var fullH = (window.screen && dpi > 0)
+                ? window.screen.height / dpi : baseVvH;
+              var shrunk = (baseVvH - vvH > 50)
+                || (baseInnerH - window.innerHeight > 50)
+                || (vvH < fullH - 100);
+              if (shrunk) {
+                fixLog(tag + ' vv已收缩 vvH=' + r0(vvH)
+                  + ' innerH=' + window.innerHeight + ' 不干预');
+                return;
+              }
+              window.dispatchEvent(new Event('resize'));
+              if (vv) vv.dispatchEvent(new Event('resize'));
+              if (t.scrollIntoView) {
+                t.scrollIntoView({block: 'center', behavior: 'auto'});
+              }
+              fixLog(tag + ' vv未收缩 vvH=' + r0(vvH)
+                + ' baseVvH=' + r0(baseVvH)
+                + ' innerH=' + window.innerHeight
+                + ' 已派发resize+scrollIntoView');
+            } catch(err) {}
+          };
+          setTimeout(function(){ tryFix('+300ms'); }, 300);
+          setTimeout(function(){ tryFix('+800ms'); }, 800);
         }, true);
       }
     })();
