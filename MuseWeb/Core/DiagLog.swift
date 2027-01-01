@@ -1,11 +1,11 @@
 import Foundation
 import UIKit
 
-/// 诊断日志：环形 500 条，内存 + Documents 文件持久化，写入前统一脱敏。
+/// 诊断日志：环形 100 条，内存 + Documents 文件持久化，写入前统一脱敏。
 /// 绝不记录 Cookie / token / 完整 query。
 final class DiagLog: ObservableObject {
     static let shared = DiagLog()
-    private let maxEntries = 500
+    private let maxEntries = 100
     private let lock = NSLock()
     @Published private(set) var entries: [String] = []
     private var stored: [String] = []
@@ -48,7 +48,7 @@ final class DiagLog: ObservableObject {
         lock.lock(); stored = []; lock.unlock()
         DispatchQueue.main.async { self.entries = [] }
         try? FileManager.default.removeItem(at: fileURL)
-        log("诊断", "日志已清空")
+        log("诊断", "日志已清除")
     }
 
     var allText: String {
