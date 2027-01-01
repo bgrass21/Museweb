@@ -4,8 +4,7 @@ import Foundation
 /// - 主页面脚本只跑 muse.ai（host 守卫），弹窗继承 user scripts 也不会误注入授权页；
 /// - 纯净浏览器不注入任何脚本；
 /// - 不做 refocus/blur/选区干预（光标教训）；唯一例外是首次 focus
-///   且 DPI<0.95 时的 vv 收缩修复 + 选区原样设回强制光标重绘
-///   （见 mainFix）。
+///   且 DPI<0.95 时 vv 未收缩的 resize+scrollIntoView 修复（见 mainFix）。
 enum Scripts {
 
     /// UA 伪装 iOS 26（documentStart，主页面与弹窗一致）。
@@ -52,10 +51,8 @@ enum Scripts {
       // 光标诊断+首次修复（不 refocus/blur）：日志证实 DPI<0.95 首次
       // focus 时 visualViewport 不收缩（键盘已弹、输入框在键盘下，
       // 光标不可见），第二次 focus 才收缩正常；DPI≥0.95 首次即正常。
-      // 修法：只首次 focus 且 dpi<0.95，按期望收缩量判定（键盘约
-      // 405pt，布局收缩应≥405/dpi*0.85；真机派发一次只收缩
-      // 1060->734、正常应554，部分收缩不算达标），+300/+800/+1300
-      // 检查，不足继续派发 resize + scrollIntoView，最多 3 次。
+      // 修法：只首次 focus 且 dpi<0.95，300ms 查 vv 未收缩则派发
+      // resize + scrollIntoView 一次，800ms 仍未收缩再派发一次。
       // 诊断采样保留。DPI 取原生注入的 window.__museDPI（真值）。
       if (!window.__museCaretDiag && !window.opener) {
         window.__museCaretDiag = true;
@@ -109,7 +106,6 @@ enum Scripts {
           sample('focusin');
           setTimeout(function(){ sample('+300ms'); }, 300);
           setTimeout(function(){ sample('+800ms'); }, 800);
-          setTimeout(function(){ sample('+1300ms'); }, 1300);
           // 首次 focus 且 dpi<0.95 才修；dpi≥0.95 不消耗首次标记
           var dpi = window.__museDPI;
           if (window.__museCaretFixDone) return;
@@ -118,78 +114,37 @@ enum Scripts {
           var vv0 = window.visualViewport;
           var baseInnerH = window.innerHeight;
           var baseVvH = vv0 ? vv0.height : baseInnerH;
-          // 期望收缩量：键盘约 405pt，布局像素收缩应≥405/dpi*0.85
-          // （0.85 留余量；dpi0.8 期望≈430，正常收缩 506 达标，
-          // 部分收缩 326 不达标须继续派发）
-          var expect = 405 / dpi * 0.85;
-          var fullH = (window.screen && dpi > 0)
-            ? window.screen.height / dpi : baseVvH;
-          var dispatched = 0;
           var tryFix = function(tag){
             try {
               if (document.activeElement !== t) return;
               var vv = window.visualViewport;
               var vvH = vv ? vv.height : window.innerHeight;
-              var shrunkBy = baseVvH - vvH;
-              // 守卫：focusin 时 vv 已达期望收缩（键盘本就打开），不干预
-              var alreadyOk = baseVvH <= fullH - expect;
-              if (alreadyOk || shrunkBy >= expect) {
-                fixLog(tag + ' vv收缩达标 vvH=' + r0(vvH)
-                  + ' baseVvH=' + r0(baseVvH)
-                  + ' 已收缩=' + r0(shrunkBy)
-                  + ' 期望≥' + r0(expect)
+              // vv/innerH 都仍接近全高（收缩不足 50px）才算未收缩；
+              // 布局全高≈screen.height/dpi，vv 已远低于全高说明键盘
+              // 本就打开、vv 已收缩，同样不干预
+              var fullH = (window.screen && dpi > 0)
+                ? window.screen.height / dpi : baseVvH;
+              var shrunk = (baseVvH - vvH > 50)
+                || (baseInnerH - window.innerHeight > 50)
+                || (vvH < fullH - 100);
+              if (shrunk) {
+                fixLog(tag + ' vv已收缩 vvH=' + r0(vvH)
                   + ' innerH=' + window.innerHeight + ' 不干预');
                 return;
               }
-              if (dispatched >= 3) {
-                fixLog(tag + ' vv收缩不足 vvH=' + r0(vvH)
-                  + ' 已收缩=' + r0(shrunkBy)
-                  + ' 期望≥' + r0(expect) + ' 已派发3次上限 停止');
-                return;
-              }
-              dispatched++;
               window.dispatchEvent(new Event('resize'));
               if (vv) vv.dispatchEvent(new Event('resize'));
               if (t.scrollIntoView) {
                 t.scrollIntoView({block: 'center', behavior: 'auto'});
               }
-              fixLog(tag + ' vv收缩不足 vvH=' + r0(vvH)
+              fixLog(tag + ' vv未收缩 vvH=' + r0(vvH)
                 + ' baseVvH=' + r0(baseVvH)
-                + ' 已收缩=' + r0(shrunkBy)
-                + ' 期望≥' + r0(expect)
                 + ' innerH=' + window.innerHeight
-                + ' 已派发resize+scrollIntoView 第' + dispatched + '次');
+                + ' 已派发resize+scrollIntoView');
             } catch(err) {}
           };
           setTimeout(function(){ tryFix('+300ms'); }, 300);
           setTimeout(function(){ tryFix('+800ms'); }, 800);
-          setTimeout(function(){ tryFix('+1300ms'); }, 1300);
-          // 光标重绘：视口收缩已达标但 80/90% 光标仍不显示（85/95/
-          // 100 正常），是 transform 缩放下光标层没重绘。+400ms 把
-          // 选区原样设回当前光标位，强制系统重画光标，不改内容。
-          setTimeout(function(){
-            try {
-              if (document.activeElement !== t) return;
-              var selInfo = 'none';
-              if (typeof t.selectionStart === 'number'
-                  && t.setSelectionRange) {
-                var s = t.selectionStart;
-                selInfo = s + '-' + t.selectionEnd;
-                t.setSelectionRange(s, s);
-              } else if (t.isContentEditable && window.getSelection) {
-                var gs2 = window.getSelection();
-                if (gs2 && gs2.anchorNode) {
-                  selInfo = gs2.anchorOffset + '-' + gs2.focusOffset;
-                  gs2.collapse(gs2.anchorNode, gs2.anchorOffset);
-                }
-              }
-              fixLog('重绘 +400ms dpi=' + dpi + ' sel=' + selInfo
-                + ' el=' + t.tagName);
-            } catch(err) {
-              fixLog('重绘 +400ms dpi=' + dpi + ' 失败 '
-                + String(err && err.message ? err.message : err));
-            }
-          }, 400);
         }, true);
       }
     })();
