@@ -99,7 +99,7 @@ struct ImportSheet: View {
     }
 }
 
-/// 诊断日志查看：最近在上、等宽小字、可选中、复制全部/清空。
+/// 诊断日志查看：最近在上、等宽小字、可选中、复制全部/清除日志。
 struct DiagLogView: View {
     @ObservedObject private var log = DiagLog.shared
     @Environment(\.dismiss) private var dismiss
@@ -117,7 +117,7 @@ struct DiagLogView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("清空", role: .destructive) { log.clear() }
+                    Button("清除日志", role: .destructive) { log.clear() }
                 }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button("复制全部") {
