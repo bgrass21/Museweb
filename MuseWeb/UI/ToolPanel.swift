@@ -98,7 +98,7 @@ struct ToolPanel: View {
 
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 15, weight: .semibold))
+            .font(.system(size: 13, weight: .semibold))
             .foregroundColor(subText)
     }
 
@@ -115,23 +115,23 @@ struct ToolPanel: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("工具面板")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 28, weight: .bold))
                     .foregroundColor(.white)
                 Text("MuseWeb · 账号 / 显示 / 浏览器 / 下载")
-                    .font(.system(size: 13))
+                    .font(.system(size: 11))
                     .foregroundColor(subText)
             }
             Spacer()
             Button { state.send(.refresh) } label: {
                 Image(systemName: "arrow.clockwise")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(width: 38, height: 38)
                     .background(Color.white.opacity(0.12))
                     .clipShape(Circle())
             }
             Button("完成") { state.panelPresented = false }
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.white)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 9)
@@ -190,22 +190,22 @@ struct ToolPanel: View {
                                     .fill(avatarColors[index % avatarColors.count])
                                     .frame(width: 48, height: 48)
                                 Text(String(account.name.prefix(1)))
-                                    .font(.system(size: 19, weight: .semibold))
+                                    .font(.system(size: 17, weight: .semibold))
                                     .foregroundColor(.white)
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(account.name)
-                                    .font(.system(size: 17, weight: .semibold))
+                                    .font(.system(size: 15, weight: .semibold))
                                     .foregroundColor(.white)
                                 Text(isCurrent ? "当前使用"
                                      : (account.isMain ? "主账号 · 点按切换" : "点按切换"))
-                                    .font(.system(size: 13))
+                                    .font(.system(size: 11))
                                     .foregroundColor(subText)
                             }
                             Spacer()
                             if isCurrent {
                                 Text("使用中")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 11, weight: .semibold))
                                     .foregroundColor(Color(red: 0.45, green: 0.95, blue: 0.7))
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 5)
@@ -213,14 +213,14 @@ struct ToolPanel: View {
                                     .clipShape(Capsule())
                             } else {
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 11, weight: .semibold))
                                     .foregroundColor(subText)
                             }
                             Menu {
                                 accountActions(account)
                             } label: {
                                 Image(systemName: "ellipsis.circle")
-                                    .font(.system(size: 20))
+                                    .font(.system(size: 18))
                                     .foregroundColor(subText)
                                     .frame(width: 40, height: 44)
                             }
@@ -242,7 +242,7 @@ struct ToolPanel: View {
                             confirmSwap = true
                         } label: {
                             Text("主账号切换")
-                                .font(.system(size: 15, weight: .medium))
+                                .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(state.currentID == state.mainAccount.id
                                                  ? Color.white.opacity(0.35) : .white)
                                 .frame(maxWidth: .infinity)
@@ -263,7 +263,7 @@ struct ToolPanel: View {
                             } label: { Label("从剪贴板导入 Cookie", systemImage: "doc.on.clipboard") }
                         } label: {
                             Text("添加账号")
-                                .font(.system(size: 15, weight: .medium))
+                                .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -280,7 +280,7 @@ struct ToolPanel: View {
                             } label: { Label("导入到「\(state.currentAccount.name)」", systemImage: "square.and.arrow.down") }
                         } label: {
                             Text("导出 / 导入")
-                                .font(.system(size: 15, weight: .medium))
+                                .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -292,7 +292,7 @@ struct ToolPanel: View {
 
                     if !AccountStore.supportsIsolation {
                         Text("当前系统低于 iOS 17，多账号隔离不可用（共用登录状态）。")
-                            .font(.system(size: 13))
+                            .font(.system(size: 11))
                             .foregroundColor(.orange)
                             .padding(.top, 10)
                     }
@@ -310,23 +310,23 @@ struct ToolPanel: View {
                 VStack(spacing: 12) {
                     HStack {
                         Text("页面缩放")
-                            .font(.system(size: 17, weight: .semibold))
+                            .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                         Spacer()
                         Text("\(Int(state.dpiPercent.rounded()))%")
-                            .font(.system(size: 24, weight: .bold))
+                            .font(.system(size: 22, weight: .bold))
                             .foregroundColor(purple)
                     }
                     HStack(spacing: 12) {
-                        Text("80%").font(.system(size: 13)).foregroundColor(subText)
+                        Text("80%").font(.system(size: 11)).foregroundColor(subText)
                         Slider(value: $state.dpiPercent, in: 80...100)
                             .tint(purple)
-                        Text("100%").font(.system(size: 13)).foregroundColor(subText)
+                        Text("100%").font(.system(size: 11)).foregroundColor(subText)
                     }
                     HStack(spacing: 8) {
                         ForEach([80.0, 85.0, 90.0, 95.0, 100.0], id: \.self) { preset in
                             Button("\(Int(preset))%") { state.dpiPercent = preset }
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: 11, weight: .medium))
                                 .foregroundColor(Int(state.dpiPercent.rounded()) == Int(preset)
                                                  ? .white : subText)
                                 .frame(maxWidth: .infinity)
@@ -368,7 +368,7 @@ struct ToolPanel: View {
                                         .fill(dotColors[index % dotColors.count])
                                         .frame(width: 11, height: 11)
                                     Text(bookmark.name)
-                                        .font(.system(size: 15, weight: .medium))
+                                        .font(.system(size: 13, weight: .medium))
                                         .foregroundColor(.white)
                                         .lineLimit(1)
                                 }
@@ -392,9 +392,9 @@ struct ToolPanel: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: "plus")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 11, weight: .semibold))
                                 Text("添加")
-                                    .font(.system(size: 15, weight: .medium))
+                                    .font(.system(size: 13, weight: .medium))
                             }
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -409,9 +409,9 @@ struct ToolPanel: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Image(systemName: "safari")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 11, weight: .semibold))
                                 Text("弹窗浏览器")
-                                    .font(.system(size: 15, weight: .medium))
+                                    .font(.system(size: 13, weight: .medium))
                             }
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -426,11 +426,11 @@ struct ToolPanel: View {
                         Divider().background(Color.white.opacity(0.08))
                         HStack {
                             Text("最近打开")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: 11, weight: .semibold))
                                 .foregroundColor(subText)
                             Spacer()
                             Button("清空") { state.clearRecents() }
-                                .font(.system(size: 13))
+                                .font(.system(size: 11))
                                 .foregroundColor(purple)
                         }
                         ForEach(state.recents) { recent in
@@ -440,14 +440,14 @@ struct ToolPanel: View {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: "clock.arrow.circlepath")
-                                        .font(.system(size: 14))
+                                        .font(.system(size: 12))
                                         .foregroundColor(subText)
                                     Text(recent.title)
-                                        .font(.system(size: 14))
+                                        .font(.system(size: 12))
                                         .foregroundColor(.white)
                                         .lineLimit(1)
                                     Text(recent.host)
-                                        .font(.system(size: 12))
+                                        .font(.system(size: 11))
                                         .foregroundColor(subText)
                                         .lineLimit(1)
                                     Spacer()
@@ -513,12 +513,12 @@ struct ToolPanel: View {
                     Button("全部打开 ›") {
                         sharePayload = SharePayload(urls: downloads.map(\.url))
                     }
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundColor(purple)
                 }
                 Button { scanDownloads() } label: {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(subText)
                 }
             }
@@ -527,14 +527,14 @@ struct ToolPanel: View {
                     if downloads.isEmpty {
                         HStack(spacing: 12) {
                             Image(systemName: "arrow.down.circle")
-                                .font(.system(size: 24))
+                                .font(.system(size: 22))
                                 .foregroundColor(subText)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("暂无下载文件")
-                                    .font(.system(size: 15, weight: .medium))
+                                    .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(.white)
                                 Text("网页里下载的文件会显示在这里")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: 11))
                                     .foregroundColor(subText)
                             }
                             Spacer()
@@ -547,7 +547,7 @@ struct ToolPanel: View {
                                         onDelete: { deleteDownload(file) })
                         }
                         Text("左滑删除 · 点按分享 / 存到文件")
-                            .font(.system(size: 12))
+                            .font(.system(size: 11))
                             .foregroundColor(subText)
                             .padding(.top, 2)
                     }
@@ -567,15 +567,15 @@ struct ToolPanel: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("诊断日志")
-                                .font(.system(size: 17, weight: .semibold))
+                                .font(.system(size: 15, weight: .semibold))
                                 .foregroundColor(.white)
                             Text("最近 \(DiagLog.shared.entries.count) 条 · 可复制发送")
-                                .font(.system(size: 13))
+                                .font(.system(size: 11))
                                 .foregroundColor(subText)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(subText)
                     }
                     .contentShape(Rectangle())
@@ -590,7 +590,7 @@ struct ToolPanel: View {
                         Text("清理缓存")
                         Spacer()
                     }
-                    .font(.system(size: 15))
+                    .font(.system(size: 13))
                     .foregroundColor(Color(red: 1.0, green: 0.45, blue: 0.45))
                     .contentShape(Rectangle())
                 }
@@ -648,29 +648,29 @@ private struct DownloadRow: View {
                 Image(systemName: "trash")
                 Text("删除")
             }
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 12, weight: .semibold))
             .foregroundColor(.white)
             .padding(.trailing, 16)
 
             HStack(spacing: 14) {
                 Text(ext)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundColor(badgeColor)
                     .frame(width: 48, height: 48)
                     .background(badgeColor.opacity(0.22))
                     .clipShape(RoundedRectangle(cornerRadius: 13))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(file.name)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(.white)
                         .lineLimit(1)
                     Text("\(sizeText) · \(dateText)")
-                        .font(.system(size: 13))
+                        .font(.system(size: 11))
                         .foregroundColor(Color.white.opacity(0.55))
                 }
                 Spacer()
                 Button("打开", action: onOpen)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 8)
