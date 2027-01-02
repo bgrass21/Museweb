@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Cookie 导出 sheet（SwiftUI 呈现，避免 UIKit present 撞面板收起动画闪退）。
 struct ExportSheet: View {
@@ -53,21 +54,35 @@ struct ImportSheet: View {
     let target: Account
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var showFileImporter = false
+    @State private var fileError: String?
 
     var body: some View {
         NavigationView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("将导入到账号「\(target.name)」，覆盖其当前登录状态。粘贴导出 JSON 或点下方从剪贴板读取。")
+                Text("将导入到账号「\(target.name)」，覆盖其当前登录状态。粘贴导出 JSON、从剪贴板读取，或选择 Cookie 文件导入。")
                     .font(.system(size: 14))
                     .foregroundColor(.secondary)
                 TextEditor(text: $text)
                     .font(.system(size: 11, design: .monospaced))
                     .border(Color.secondary.opacity(0.3))
+                if let fileError {
+                    Text(fileError)
+                        .font(.system(size: 12))
+                        .foregroundColor(.red)
+                }
                 HStack(spacing: 12) {
                     Button {
                         text = UIPasteboard.general.string ?? ""
                     } label: {
-                        Label("从剪贴板读取", systemImage: "doc.on.clipboard")
+                        Label("剪贴板", systemImage: "doc.on.clipboard")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    Button {
+                        showFileImporter = true
+                    } label: {
+                        Label("选文件", systemImage: "folder")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -93,6 +108,29 @@ struct ImportSheet: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("取消") { dismiss() }
+                }
+            }
+            .fileImporter(isPresented: $showFileImporter,
+                          allowedContentTypes: [.json, .plainText, .text, .data],
+                          allowsMultipleSelection: false) { result in
+                switch result {
+                case .success(let urls):
+                    guard let url = urls.first else { return }
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        if let s = String(data: data, encoding: .utf8), !s.isEmpty {
+                            text = s
+                            fileError = nil
+                        } else {
+                            fileError = "文件不是 UTF-8 文本，无法导入"
+                        }
+                    } catch {
+                        fileError = "读取文件失败：\(error.localizedDescription)"
+                    }
+                case .failure(let error):
+                    fileError = "选择文件失败：\(error.localizedDescription)"
                 }
             }
         }
