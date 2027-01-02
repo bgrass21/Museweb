@@ -353,8 +353,12 @@ struct MainWebView: UIViewRepresentable {
                         }
                     }
                 }
-            } else if isActive {
-                state.errorText = nil
+            } else {
+                // 主页面（非弹窗）加载完成：通知冷启动闪屏可淡出
+                state.mainLoaded = true
+                if isActive {
+                    state.errorText = nil
+                }
             }
         }
 
