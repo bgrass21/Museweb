@@ -8,6 +8,9 @@ struct ContentView: View {
     @State private var dragOffset: CGSize = .zero
     /// 堆叠展开/收起：收起=每条只露上沿16pt堆叠，展开=全部完整纵排
     @State private var stackExpanded = false
+    /// 冷启动闪屏：盖住网页空白加载期，只播一次（切账号/保活不重播）。
+    @State private var showSplash = true
+    @State private var splashStart = Date()
 
     var body: some View {
         ZStack {
@@ -65,8 +68,27 @@ struct ContentView: View {
                 .zIndex(12)
                 .transition(.opacity)
             }
+
+            if showSplash {
+                Image("LaunchLogo")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .ignoresSafeArea()
+                    .background(Color.black)
+                    .zIndex(20)
+                    .transition(.opacity)
+            }
         }
         .animation(.easeInOut(duration: 0.2), value: state.toast)
+        .onChange(of: state.mainLoaded) { loaded in
+            if loaded { scheduleSplashDismiss() }
+        }
+        .onChange(of: state.progress) { value in
+            // didFinish 兜底：进度到 1 也视为首次加载完成
+            if value >= 1 { scheduleSplashDismiss() }
+        }
         .sheet(isPresented: $state.panelPresented) {
             ToolPanel(state: state)
                 .presentationDetents([.medium, .large])
@@ -94,7 +116,32 @@ struct ContentView: View {
             let curve = note.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? 7
             state.keyboardWillHide(duration: duration, curve: curve)
         }
-        .onAppear { DiagLog.shared.logLaunchOnce() }
+        .onAppear {
+            DiagLog.shared.logLaunchOnce()
+            splashStart = Date()
+            // 最长 4 秒强制淡出，防加载失败/无 didFinish 时闪屏卡死
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                dismissSplash()
+            }
+            if state.mainLoaded { scheduleSplashDismiss() }
+        }
+    }
+
+    /// 网页首次加载完成：保证闪屏至少停留 1.2 秒后淡出。
+    private func scheduleSplashDismiss() {
+        guard showSplash else { return }
+        let elapsed = Date().timeIntervalSince(splashStart)
+        let delay = max(0, 1.2 - elapsed)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            dismissSplash()
+        }
+    }
+
+    private func dismissSplash() {
+        guard showSplash else { return }
+        withAnimation(.easeOut(duration: 0.35)) {
+            showSplash = false
+        }
     }
 
     // MARK: 悬浮入口（半透明可拖，默认右上角礼物图标下方，54pt 热区，
