@@ -24,8 +24,8 @@ struct ToolPanel: View {
     private var cardBG: Color { lightTheme ? Color.white.opacity(0.75) : Color.white.opacity(0.06) }
     private var cardStroke: Color { lightTheme ? Color.black.opacity(0.08) : chipBG }
     private var subText: Color { lightTheme ? Color.black.opacity(0.5) : Color.white.opacity(0.55) }
-    private var chipBG: Color { lightTheme ? Color.black.opacity(0.06) : chipBG }
-    private var dividerColor: Color { lightTheme ? Color.black.opacity(0.08) : dividerColor }
+    private var chipBG: Color { lightTheme ? Color.black.opacity(0.06) : Color.white.opacity(0.08) }
+    private var dividerColor: Color { lightTheme ? Color.black.opacity(0.08) : Color.white.opacity(0.12) }
     private var gradientColors: [Color] {
         lightTheme
             ? [Color(red: 0.94, green: 0.92, blue: 1.0), Color(red: 0.98, green: 0.97, blue: 1.0)]
