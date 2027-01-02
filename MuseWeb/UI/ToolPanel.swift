@@ -222,11 +222,11 @@ struct ToolPanel: View {
                             Spacer()
                             if isCurrent {
                                 Text("使用中")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundColor(Color(red: 0.45, green: 0.95, blue: 0.7))
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundColor(.white)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 5)
-                                    .background(Color.green.opacity(0.22))
+                                    .background(Color(red: 0.05, green: 0.55, blue: 0.28))
                                     .clipShape(Capsule())
                             } else {
                                 Image(systemName: "chevron.right")
