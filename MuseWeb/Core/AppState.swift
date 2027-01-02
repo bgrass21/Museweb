@@ -79,6 +79,9 @@ final class AppState: ObservableObject {
 
     // 页面状态
     @Published var progress: Double = 0
+    /// 主页面首次加载完成（冷启动闪屏淡出信号，只置 true 不回退，
+    /// 切账号/保活不重播闪屏）。
+    @Published var mainLoaded = false
     @Published var errorText: String? = nil
     @Published var toast: String? = nil
     @Published var exportPayload: ExportPayload? = nil
